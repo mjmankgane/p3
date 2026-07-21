@@ -1,0 +1,11 @@
+{
+    "port": 57391,
+    "webSocketToken": "bd424eb1-288b-4bd0-8a25-a69bf222b9e3",
+    "targets": {
+        "My target name": {
+            "compilationMode": "standard",
+            "browserUiPosition": "BottomLeft",
+            "openErrorOverlay": false
+        }
+    }
+}
