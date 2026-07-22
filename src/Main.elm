@@ -6,13 +6,15 @@ import Html.Attributes exposing (..)
 import Html.Events exposing (..)
 
 
+
 -- ============================================================
 -- 1. DATA TYPES
 -- ============================================================
 
+
 {-| A binary search tree (BST) is either Empty or a Node with a value,
-    a left subtree, and a right subtree.
-    This is a RECURSIVE TYPE (see Slide 26).
+a left subtree, and a right subtree.
+This is a RECURSIVE TYPE (see Slide 26).
 -}
 type Tree a
     = Empty
@@ -20,12 +22,12 @@ type Tree a
 
 
 {-| The Model holds all the state of our application.
-    - tree: the current BST
-    - inputValue: what the user typed in the input field
-    - message: feedback message for the user
-    - searchResult: the value found (or Nothing)
-    - searchPath: the list of values visited during the last search
-    - selectedTraversal: which traversal to show
+- tree: the current BST
+- inputValue: what the user typed in the input field
+- message: feedback message for the user
+- searchResult: the value found (or Nothing)
+- searchPath: the list of values visited during the last search
+- selectedTraversal: which traversal to show
 -}
 type alias Model =
     { tree : Tree Int
@@ -59,9 +61,11 @@ type Msg
     | InsertExample
 
 
+
 -- ============================================================
 -- 2. INITIAL STATE
 -- ============================================================
+
 
 init : Model
 init =
@@ -74,14 +78,16 @@ init =
     }
 
 
+
 -- ============================================================
 -- 3. BST OPERATIONS (recursive functions)
 -- ============================================================
 
+
 {-| Insert a value into a BST. Returns the new tree.
-    This uses RECURSION (Slide 32-33):
-    - Base case: Empty → create a new Node with two Empty children
-    - Recursive case: compare value and recurse left or right
+This uses RECURSION (Slide 32-33):
+- Base case: Empty → create a new Node with two Empty children
+- Recursive case: compare value and recurse left or right
 -}
 insert : comparable -> Tree comparable -> Tree comparable
 insert value tree =
@@ -97,12 +103,16 @@ insert value tree =
                 Node val left (insert value right)
 
             else
-                tree  -- Duplicate: do nothing
+                tree
+
+
+
+-- Duplicate: do nothing
 
 
 {-| Search for a value in the BST.
-    Returns Just value if found, Nothing otherwise.
-    This demonstrates pattern matching on recursive structures (Slide 27).
+Returns Just value if found, Nothing otherwise.
+This demonstrates pattern matching on recursive structures (Slide 27).
 -}
 search : comparable -> Tree comparable -> Maybe comparable
 search value tree =
@@ -122,9 +132,9 @@ search value tree =
 
 
 {-| Check if a value exists in the tree.
-    Uses Maybe.map and Maybe.withDefault (Slide 12, 47-50).
-    - `Maybe.map (\_ -> True)` transforms Just value to Just True
-    - `Maybe.withDefault False` extracts True from Just, or False from Nothing
+Uses Maybe.map and Maybe.withDefault (Slide 12, 47-50).
+- `Maybe.map (\_ -> True)` transforms Just value to Just True
+- `Maybe.withDefault False` extracts True from Just, or False from Nothing
 -}
 contains : comparable -> Tree comparable -> Bool
 contains value tree =
@@ -134,7 +144,7 @@ contains value tree =
 
 
 {-| Find the minimum value in a tree (leftmost node).
-    Returns Nothing if the tree is empty.
+Returns Nothing if the tree is empty.
 -}
 findMin : Tree comparable -> Maybe comparable
 findMin tree =
@@ -165,10 +175,10 @@ findMax tree =
 
 
 {-| Delete a value from a BST.
-    This handles three cases (Slide 66):
-    1. Leaf node → remove it (return Empty)
-    2. One child → replace with the child
-    3. Two children → find min in right subtree, replace value, delete min
+This handles three cases (Slide 66):
+1. Leaf node → remove it (return Empty)
+2. One child → replace with the child
+3. Two children → find min in right subtree, replace value, delete min
 -}
 delete : comparable -> Tree comparable -> Tree comparable
 delete value tree =
@@ -204,12 +214,14 @@ delete value tree =
                                 Node minVal left (delete minVal right)
 
 
+
 -- ============================================================
 -- 4. TREE TRAVERSALS (recursive functions)
 -- ============================================================
 
+
 {-| In-order traversal: left → root → right.
-    This yields values in sorted order for a BST.
+This yields values in sorted order for a BST.
 -}
 inorder : Tree a -> List a
 inorder tree =
@@ -246,8 +258,8 @@ postorder tree =
 
 
 {-| Level-order traversal (breadth-first).
-    This is more complex – it processes the tree level by level.
-    We use a helper that takes a list of nodes at the current level.
+This is more complex – it processes the tree level by level.
+We use a helper that takes a list of nodes at the current level.
 -}
 levelorder : Tree a -> List a
 levelorder tree =
@@ -265,20 +277,30 @@ levelorderHelper currentLevel acc =
                 -- Process all nodes at this level, collecting values and building the next level
                 ( values, nextLevel ) =
                     List.foldl
-                        (\node (vals, children) ->
+                        (\node ( vals, children ) ->
                             case node of
                                 Empty ->
                                     ( vals, children )
 
                                 Node val left right ->
-                                    ( vals ++ [ val ]
-                                    , case left of
-                                        Empty -> children
-                                        _ -> children ++ [ left ]
-                                    , case right of
-                                        Empty -> children
-                                        _ -> children ++ [ right ]
-                                    )
+                                    let
+                                        newChildren =
+                                            case left of
+                                                Empty ->
+                                                    children
+
+                                                _ ->
+                                                    children ++ [ left ]
+
+                                        newChildren2 =
+                                            case right of
+                                                Empty ->
+                                                    newChildren
+
+                                                _ ->
+                                                    newChildren ++ [ right ]
+                                    in
+                                    ( vals ++ [ val ], newChildren2 )
                         )
                         ( [], [] )
                         currentLevel
@@ -286,9 +308,11 @@ levelorderHelper currentLevel acc =
             levelorderHelper nextLevel (acc ++ values)
 
 
+
 -- ============================================================
 -- 5. TREE PROPERTIES
 -- ============================================================
+
 
 {-| Get the size (number of nodes) in the tree.
 -}
@@ -303,7 +327,7 @@ size tree =
 
 
 {-| Get the height (maximum depth) of the tree.
-    Empty tree has height 0.
+Empty tree has height 0.
 -}
 height : Tree a -> Int
 height tree =
@@ -312,12 +336,12 @@ height tree =
             0
 
         Node _ left right ->
-            1 + max (height left) (height right)
+            1 + Basics.max (height left) (height right)
 
 
 {-| Check if the tree is balanced.
-    A tree is balanced if for every node, the height difference
-    between left and right subtrees is at most 1.
+A tree is balanced if for every node, the height difference
+between left and right subtrees is at most 1.
 -}
 isBalanced : Tree a -> Bool
 isBalanced tree =
@@ -326,7 +350,8 @@ isBalanced tree =
             True
 
         Node _ left right ->
-            abs (height left - height right) <= 1
+            abs (height left - height right)
+                <= 1
                 && isBalanced left
                 && isBalanced right
 
@@ -335,15 +360,21 @@ isBalanced tree =
 -}
 abs : Int -> Int
 abs n =
-    if n < 0 then -n else n
+    if n < 0 then
+        -n
+
+    else
+        n
+
 
 
 -- ============================================================
 -- 6. ASCII TREE RENDERER
 -- ============================================================
 
+
 {-| Render a tree as an ASCII string with lines.
-    This uses recursion to build the tree visualization.
+This uses recursion to build the tree visualization.
 
     Example output:
     50
@@ -359,6 +390,7 @@ abs n =
     - prefix: what to put before this node
     - childPrefix: what to put before children
     - highlight: set of values to highlight (for search results)
+
 -}
 asciiTree : Tree Int -> (Int -> Bool) -> String
 asciiTree tree highlight =
@@ -371,18 +403,26 @@ asciiTree tree highlight =
                 -- Render left and right subtrees with appropriate prefixes
                 leftStr =
                     case left of
-                        Empty -> ""
-                        _ -> asciiTreeHelper left "├── " "│   " highlight
+                        Empty ->
+                            ""
+
+                        _ ->
+                            asciiTreeHelper left "├── " "│   " highlight
 
                 rightStr =
                     case right of
-                        Empty -> ""
-                        _ -> asciiTreeHelper right "└── " "    " highlight
+                        Empty ->
+                            ""
+
+                        _ ->
+                            asciiTreeHelper right "└── " "    " highlight
 
                 -- Highlight the node if it matches the search result
                 valStr =
                     if highlight val then
-                        "*" ++ String.fromInt val ++ "*"  -- Highlight with *
+                        "*" ++ String.fromInt val ++ "*"
+                        -- Highlight with *
+
                     else
                         String.fromInt val
             in
@@ -390,8 +430,8 @@ asciiTree tree highlight =
 
 
 {-| Helper for asciiTree that handles indentation and prefixes.
-    - prefix: the line prefix for the current node (e.g., "├── ")
-    - childPrefix: the prefix for children of this node (e.g., "│   ")
+- prefix: the line prefix for the current node (e.g., "├── ")
+- childPrefix: the prefix for children of this node (e.g., "│ ")
 -}
 asciiTreeHelper : Tree Int -> String -> String -> (Int -> Bool) -> String
 asciiTreeHelper tree prefix childPrefix highlight =
@@ -404,25 +444,34 @@ asciiTreeHelper tree prefix childPrefix highlight =
                 valStr =
                     if highlight val then
                         "*" ++ String.fromInt val ++ "*"
+
                     else
                         String.fromInt val
 
                 leftStr =
                     case left of
-                        Empty -> ""
-                        _ -> asciiTreeHelper left (childPrefix ++ "├── ") (childPrefix ++ "│   ") highlight
+                        Empty ->
+                            ""
+
+                        _ ->
+                            asciiTreeHelper left (childPrefix ++ "├── ") (childPrefix ++ "│   ") highlight
 
                 rightStr =
                     case right of
-                        Empty -> ""
-                        _ -> asciiTreeHelper right (childPrefix ++ "└── ") (childPrefix ++ "    ") highlight
+                        Empty ->
+                            ""
+
+                        _ ->
+                            asciiTreeHelper right (childPrefix ++ "└── ") (childPrefix ++ "    ") highlight
             in
             prefix ++ valStr ++ "\n" ++ leftStr ++ rightStr
+
 
 
 -- ============================================================
 -- 7. UPDATE FUNCTION (The Elm Architecture - Slide 10, 45)
 -- ============================================================
+
 
 update : Msg -> Model -> Model
 update msg model =
@@ -435,6 +484,7 @@ update msg model =
                             | message = "⚠️ " ++ String.fromInt value ++ " already exists!"
                             , inputValue = ""
                         }
+
                     else
                         { model
                             | tree = insert value model.tree
@@ -458,6 +508,7 @@ update msg model =
                             , searchResult = Nothing
                             , searchPath = []
                         }
+
                     else
                         { model
                             | message = "❌ " ++ String.fromInt value ++ " not found!"
@@ -472,9 +523,12 @@ update msg model =
                 Just value ->
                     let
                         -- Perform the search
-                        result = search value model.tree
+                        result =
+                            search value model.tree
+
                         -- Build the search path (we need to walk the tree to record it)
-                        path = searchPathWalk value model.tree []
+                        path =
+                            searchPathWalk value model.tree []
                     in
                     { model
                         | searchResult = result
@@ -483,6 +537,7 @@ update msg model =
                             case result of
                                 Just _ ->
                                     "🔍 Found " ++ String.fromInt value ++ "! (path: " ++ String.join " → " (List.map String.fromInt path) ++ ")"
+
                                 Nothing ->
                                     "🔍 " ++ String.fromInt value ++ " not found. (path: " ++ String.join " → " (List.map String.fromInt path) ++ ")"
                         , inputValue = ""
@@ -518,7 +573,9 @@ update msg model =
                 -- Build a nice balanced tree using List.foldl
                 -- This demonstrates how List.foldl works: it starts with Empty
                 -- and inserts each value one by one.
-                exampleValues = [ 50, 30, 70, 20, 40, 60, 80 ]
+                exampleValues =
+                    [ 50, 30, 70, 20, 40, 60, 80 ]
+
                 newTree =
                     List.foldl (\v acc -> insert v acc) Empty exampleValues
             in
@@ -532,7 +589,7 @@ update msg model =
 
 
 {-| Helper: walk the search path and record each node visited.
-    This is used to show the user which nodes were checked during a search.
+This is used to show the user which nodes were checked during a search.
 -}
 searchPathWalk : comparable -> Tree comparable -> List comparable -> List comparable
 searchPathWalk value tree path =
@@ -551,9 +608,11 @@ searchPathWalk value tree path =
                 searchPathWalk value right (path ++ [ val ])
 
 
+
 -- ============================================================
 -- 8. VIEW FUNCTION (The Elm Architecture - Slide 10, 45)
 -- ============================================================
+
 
 view : Model -> Html Msg
 view model =
@@ -693,7 +752,7 @@ viewControls model =
 
 
 {-| View: The ASCII tree display.
-    This uses the asciiTree function we defined earlier.
+This uses the asciiTree function we defined earlier.
 -}
 viewTreeDisplay : Model -> Html Msg
 viewTreeDisplay model =
@@ -701,8 +760,11 @@ viewTreeDisplay model =
         -- A function that checks if a value should be highlighted
         isHighlighted value =
             case model.searchResult of
-                Just found -> value == found
-                Nothing -> False
+                Just found ->
+                    value == found
+
+                Nothing ->
+                    False
 
         treeString =
             asciiTree model.tree isHighlighted
@@ -722,6 +784,7 @@ viewTreeDisplay model =
         ]
         [ if treeString == "" then
             text "○ (empty tree)"
+
           else
             text treeString
         ]
@@ -732,11 +795,20 @@ viewTreeDisplay model =
 viewTreeInfo : Model -> Html Msg
 viewTreeInfo model =
     let
-        treeSize = size model.tree
-        treeHeight = height model.tree
-        balanced = isBalanced model.tree
-        minVal = findMin model.tree
-        maxVal = findMax model.tree
+        treeSize =
+            size model.tree
+
+        treeHeight =
+            height model.tree
+
+        balanced =
+            isBalanced model.tree
+
+        minVal =
+            findMin model.tree
+
+        maxVal =
+            findMax model.tree
     in
     div
         [ style "margin-top" "15px"
@@ -753,13 +825,24 @@ viewTreeInfo model =
             ]
             [ div [] [ text <| "📊 Size: " ++ String.fromInt treeSize ]
             , div [] [ text <| "📏 Height: " ++ String.fromInt treeHeight ]
-            , div [] 
-                [ text <| "⚖️ Balanced: " ++ (if balanced then "✅ Yes" else "❌ No") ]
             , div []
-                [ text <| "⬇️ Minimum: " ++ (case minVal of Just v -> String.fromInt v; Nothing -> "None") ]
+                [ text <|
+                    "⚖️ Balanced: "
+                        ++ (if balanced then
+                                "✅ Yes"
+
+                            else
+                                "❌ No"
+                           )
+                ]
             , div []
-                [ text <| "⬆️ Maximum: " ++ (case maxVal of Just v -> String.fromInt v; Nothing -> "None") ]
+                [ text <| " ⬇️ Minimum: " ++ Maybe.withDefault "None" (Maybe.map String.fromInt minVal) ]
             , div []
+                [ text <| "Maximum : " ++ Maybe.withDefault "None" (Maybe.map String.fromInt maxVal) ]
+
+            --[ text <| "⬆️ Maximum: " ++ (case maxVal of Just v -> String.fromInt v; Nothing -> "None") ]
+            , div []
+                -- [ text <| "In-order: " ++ (Maybe.withDefault "None" (Maybe.map String.fromInt maxVal)) ]
                 [ text <| "🔢 In-order: " ++ String.join ", " (List.map String.fromInt (inorder model.tree)) ]
             ]
         ]
@@ -798,8 +881,20 @@ viewTraversals model =
             [ button
                 [ onClick (SetTraversal InOrder)
                 , style "padding" "5px 12px"
-                , style "background" (if model.selectedTraversal == InOrder then "#2196F3" else "#e0e0e0")
-                , style "color" (if model.selectedTraversal == InOrder then "white" else "black")
+                , style "background"
+                    (if model.selectedTraversal == InOrder then
+                        "#2196F3"
+
+                     else
+                        "#e0e0e0"
+                    )
+                , style "color"
+                    (if model.selectedTraversal == InOrder then
+                        "white"
+
+                     else
+                        "black"
+                    )
                 , style "border" "none"
                 , style "border-radius" "3px"
                 , style "cursor" "pointer"
@@ -808,8 +903,20 @@ viewTraversals model =
             , button
                 [ onClick (SetTraversal PreOrder)
                 , style "padding" "5px 12px"
-                , style "background" (if model.selectedTraversal == PreOrder then "#2196F3" else "#e0e0e0")
-                , style "color" (if model.selectedTraversal == PreOrder then "white" else "black")
+                , style "background"
+                    (if model.selectedTraversal == PreOrder then
+                        "#2196F3"
+
+                     else
+                        "#e0e0e0"
+                    )
+                , style "color"
+                    (if model.selectedTraversal == PreOrder then
+                        "white"
+
+                     else
+                        "black"
+                    )
                 , style "border" "none"
                 , style "border-radius" "3px"
                 , style "cursor" "pointer"
@@ -818,8 +925,20 @@ viewTraversals model =
             , button
                 [ onClick (SetTraversal PostOrder)
                 , style "padding" "5px 12px"
-                , style "background" (if model.selectedTraversal == PostOrder then "#2196F3" else "#e0e0e0")
-                , style "color" (if model.selectedTraversal == PostOrder then "white" else "black")
+                , style "background"
+                    (if model.selectedTraversal == PostOrder then
+                        "#2196F3"
+
+                     else
+                        "#e0e0e0"
+                    )
+                , style "color"
+                    (if model.selectedTraversal == PostOrder then
+                        "white"
+
+                     else
+                        "black"
+                    )
                 , style "border" "none"
                 , style "border-radius" "3px"
                 , style "cursor" "pointer"
@@ -828,8 +947,20 @@ viewTraversals model =
             , button
                 [ onClick (SetTraversal LevelOrder)
                 , style "padding" "5px 12px"
-                , style "background" (if model.selectedTraversal == LevelOrder then "#2196F3" else "#e0e0e0")
-                , style "color" (if model.selectedTraversal == LevelOrder then "white" else "black")
+                , style "background"
+                    (if model.selectedTraversal == LevelOrder then
+                        "#2196F3"
+
+                     else
+                        "#e0e0e0"
+                    )
+                , style "color"
+                    (if model.selectedTraversal == LevelOrder then
+                        "white"
+
+                     else
+                        "black"
+                    )
                 , style "border" "none"
                 , style "border-radius" "3px"
                 , style "cursor" "pointer"
@@ -844,15 +975,18 @@ viewTraversals model =
             ]
             [ if String.isEmpty traversalOutput then
                 text "Tree is empty — no traversal output."
+
               else
                 text traversalOutput
             ]
         ]
 
 
+
 -- ============================================================
 -- 9. MAIN (Entry point - Slide 10, 45)
 -- ============================================================
+
 
 main : Program () Model Msg
 main =
@@ -862,6 +996,7 @@ main =
         , update = \msg model -> ( update msg model, Cmd.none )
         , subscriptions = \_ -> Sub.none
         }
+
 
 
 -- ============================================================
